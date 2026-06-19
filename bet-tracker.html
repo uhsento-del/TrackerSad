@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sads Track — Punter's Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#000000;
+    --panel:#121014;
+    --panel-2:#19161C;
+    --line: rgba(236,234,227,0.10);
+    --line-strong: rgba(236,234,227,0.18);
+    --chalk:#ECEAE3;
+    --chalk-dim: rgba(236,234,227,0.58);
+    --chalk-faint: rgba(236,234,227,0.34);
+    --win:#3FA66E;
+    --win-dim: rgba(63,166,110,0.16);
+    --loss:#D6543C;
+    --loss-dim: rgba(214,84,60,0.16);
+    --gold:#A855F7;
+    --gold-dim: rgba(168,85,247,0.16);
+    --accent-grad: linear-gradient(135deg, #7C3AED 0%, #C084FC 50%, #E9A8FF 100%);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --radius-pill: 999px;
+    font-family: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(168,85,247,0.14), transparent),
+      radial-gradient(700px 400px at 5% 110%, rgba(124,58,237,0.10), transparent),
+      var(--ink);
+    color:var(--chalk);
+    min-height:100vh;
+    padding: 32px 20px 80px;
+  }
+  .wrap{max-width:1080px; margin:0 auto;}
+
+  /* ---------- HEADER ---------- */
+  header.top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px;}
+  .brand h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size: 34px;
+    letter-spacing: -0.01em;
+    margin:0;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--gold);
+    border:1px solid rgba(168,85,247,0.4);
+    padding:3px 8px;
+    border-radius: 8px;
+  }
+  .top-actions{display:flex; gap:10px; align-items:center;}
+  .bankroll-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color: var(--chalk-dim);
+    display:flex; align-items:center; gap:8px;
+    cursor:pointer;
+    border:1px solid var(--line-strong);
+    padding:8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--panel);
+    transition: border-color .15s ease;
+  }
+  .bankroll-pill:hover{border-color: var(--gold);}
+  .bankroll-pill b{color:var(--chalk); font-weight:600;}
+
+  /* ---------- STAT STRIP (scoreboard) ---------- */
+  .scoreboard{
+    display:grid;
+    grid-template-columns: repeat(6, 1fr);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    overflow:hidden;
+    margin-bottom: 30px;
+    background: var(--panel);
+  }
+  .stat{
+    padding: 16px 14px;
+    border-right: 1px solid var(--line);
+    position:relative;
+  }
+  .stat:last-child{border-right:none;}
+  .stat .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--chalk-faint);
+    margin-bottom:8px;
+  }
+  .stat .value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 21px;
+    font-weight:600;
+    color: var(--chalk);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .value.pos{color:var(--win);}
+  .stat .value.neg{color:var(--loss);}
+  .stat .sub{
+    font-size:11px;
+    color:var(--chalk-faint);
+    margin-top: 4px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  /* ---------- CONTROLS ---------- */
+  .controls{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:12px;
+  }
+  .filters{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding: 7px 13px;
+    border-radius: 20px;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color: var(--chalk-dim);
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .chip:hover{border-color: var(--chalk-faint); color:var(--chalk);}
+  .chip.active{
+    background: var(--chalk);
+    color: var(--ink);
+    border-color: var(--chalk);
+  }
+  .btn-new{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background: var(--accent-grad);
+    color: #fff;
+    border:none;
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.35);
+    transition: filter .15s ease, transform .1s ease;
+  }
+  .btn-new:hover{filter:brightness(1.08);}
+  .btn-new:active{transform: scale(0.98);}
+
+  /* ---------- SLIPS (bet ledger entries) ---------- */
+  .slips{ display:flex; flex-direction:column; gap:12px; }
+
+  .slip{
+    position:relative;
+    background: var(--panel);
+    border:1px solid var(--line-strong);
+    border-radius: var(--radius);
+    display:grid;
+    grid-template-columns: 1fr auto auto auto auto auto;
+    align-items:center;
+    gap: 22px;
+    padding: 16px 20px;
+    overflow:hidden;
+  }
+  .slip::before{
+    /* perforation edge */
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:3px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--line-strong) 0 6px,
+      transparent 6px 12px
+    );
+  }
+  .slip .event{
+    display:flex; flex-direction:column; gap:5px; min-width:0;
+  }
+  .slip .event .league{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--gold);
+  }
+  .slip .event .desc{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:16.5px;
+    color: var(--chalk);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .slip .event .selection{
+    font-size:12.5px;
+    color: var(--chalk-dim);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .col{display:flex; flex-direction:column; gap:4px; text-align:right; min-width: 64px;}
+  .col .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--chalk-faint);
+  }
+  .col .v{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14.5px;
+    font-weight:600;
+    color: var(--chalk);
+    font-variant-numeric: tabular-nums;
+  }
+  .col .v.pos{color:var(--win);}
+  .col .v.neg{color:var(--loss);}
+
+  .stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.12em;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px solid currentColor;
+    transform: rotate(-3deg);
+    white-space:nowrap;
+  }
+  .stamp.won{color:var(--win); background:var(--win-dim);}
+  .stamp.lost{color:var(--loss); background:var(--loss-dim);}
+  .stamp.push{color:var(--gold); background:var(--gold-dim);}
+  .stamp.pending{color:var(--chalk-dim); background:rgba(236,234,227,0.06); border-style:dashed; transform:rotate(0deg);}
+  .stamp.void{color:var(--chalk-faint); background:rgba(236,234,227,0.04); text-decoration:line-through;}
+
+  .slip-actions{display:flex; gap:6px;}
+  .icon-btn{
+    width:30px; height:30px;
+    border-radius: var(--radius);
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color: var(--chalk-faint);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .icon-btn:hover{color:var(--chalk); border-color:var(--chalk-faint);}
+  .icon-btn.danger:hover{color:var(--loss); border-color:var(--loss);}
+
+  .empty{
+    text-align:center;
+    padding: 70px 20px;
+    color: var(--chalk-faint);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .empty .big{
+    font-family:'Fraunces', serif;
+    font-size: 22px;
+    color: var(--chalk-dim);
+    margin-bottom:8px;
+  }
+  .empty button{
+    margin-top:16px;
+  }
+
+  /* ---------- DRAWER (add/edit form) ---------- */
+  .scrim{
+    position:fixed; inset:0; background:rgba(8,10,16,0.6);
+    backdrop-filter: blur(2px);
+    opacity:0; pointer-events:none;
+    transition: opacity .2s ease;
+    z-index: 50;
+  }
+  .scrim.show{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0;
+    width: min(460px, 100vw);
+    background:
+      radial-gradient(520px 320px at 100% 0%, rgba(168,85,247,0.16), transparent),
+      radial-gradient(460px 340px at 0% 100%, rgba(124,58,237,0.12), transparent),
+      var(--panel);
+    border-left: 1px solid var(--line-strong);
+    border-radius: 22px 0 0 22px;
+    transform: translateX(100%);
+    transition: transform .32s cubic-bezier(.4,0,.2,1);
+    z-index:51;
+    display:flex; flex-direction:column;
+    box-shadow: -24px 0 60px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+  .drawer::before{
+    /* perforated ledger edge, echoing the slips */
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:3px;
+    background: repeating-linear-gradient(to bottom, rgba(168,85,247,0.5) 0 7px, transparent 7px 14px);
+  }
+  .drawer.show{transform:translateX(0);}
+  .drawer-head{
+    position:relative;
+    padding: 24px 24px 20px;
+    border-bottom: 1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .drawer-head::after{
+    /* gradient hairline under the header */
+    content:""; position:absolute; left:0; bottom:-1px; height:1px;
+    width:100%;
+    background: linear-gradient(90deg, transparent, rgba(168,85,247,0.6), transparent);
+  }
+  .drawer-head h2{
+    font-family:'Fraunces', serif;
+    font-size:23px; margin:0; font-weight:600;
+    background: var(--accent-grad);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .drawer-body{padding: 22px 24px; overflow-y:auto; flex:1;}
+
+  /* staggered field reveal when the drawer opens */
+  .drawer.show .drawer-body > *{ animation: fadeUp .42s cubic-bezier(.2,.7,.3,1) both; }
+  .drawer.show .drawer-body > *:nth-child(1){animation-delay:.06s;}
+  .drawer.show .drawer-body > *:nth-child(2){animation-delay:.10s;}
+  .drawer.show .drawer-body > *:nth-child(3){animation-delay:.14s;}
+  .drawer.show .drawer-body > *:nth-child(4){animation-delay:.18s;}
+  .drawer.show .drawer-body > *:nth-child(5){animation-delay:.22s;}
+  .drawer.show .drawer-body > *:nth-child(6){animation-delay:.26s;}
+  .drawer.show .drawer-body > *:nth-child(7){animation-delay:.30s;}
+  .drawer.show .drawer-body > *:nth-child(8){animation-delay:.34s;}
+  .drawer.show .drawer-body > *:nth-child(9){animation-delay:.38s;}
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--chalk-faint);
+    margin-bottom:7px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    background: var(--panel-2);
+    border:1px solid var(--line-strong);
+    color: var(--chalk);
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    outline:none;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(168,85,247,0.18);
+    background: #1d1622;
+  }
+  .field input::placeholder, .field textarea::placeholder{color:var(--chalk-faint);}
+  .field textarea{resize:vertical; min-height:60px; font-family:'Inter',sans-serif;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  .legs-list{display:flex; flex-direction:column; gap:8px; margin-bottom:10px;}
+  .leg-row{
+    display:grid;
+    grid-template-columns: 28px 1fr 78px 30px;
+    align-items:center;
+    gap:8px;
+    background: var(--panel-2);
+    border:1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    transition: border-color .15s ease;
+  }
+  .leg-row:focus-within{border-color: rgba(168,85,247,0.5);}
+  .leg-row .leg-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color: var(--gold);
+    text-align:center;
+    font-weight:600;
+  }
+  .leg-row input{
+    background:transparent;
+    border:none;
+    color:var(--chalk);
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    padding:6px 4px;
+    outline:none;
+    width:100%;
+  }
+  .leg-row input.leg-odds{
+    font-family:'IBM Plex Mono', monospace;
+    text-align:right;
+    border-left: 1px solid var(--line);
+    color: var(--gold);
+  }
+  .leg-row .leg-remove{
+    background:none; border:none; color:var(--chalk-faint);
+    cursor:pointer; font-size:15px; width:28px; height:28px;
+    border-radius: var(--radius-sm);
+    transition: all .15s ease;
+  }
+  .leg-row .leg-remove:hover{color:var(--loss); background:var(--loss-dim);}
+  .btn-add-leg{
+    width:100%;
+    background:transparent;
+    border:1px dashed var(--line-strong);
+    color: var(--chalk-dim);
+    padding: 9px;
+    border-radius: var(--radius-sm);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .btn-add-leg:hover{border-color:var(--gold); color:var(--gold); background:rgba(168,85,247,0.08);}
+  .legs-combined{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color: var(--chalk-faint);
+    margin-top:8px;
+    text-align:right;
+  }
+  .legs-combined b{color:var(--gold);}
+  .seg{
+    display:flex; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden;
+  }
+  .seg button{
+    flex:1; padding:9px; background:transparent; border:none;
+    color:var(--chalk-faint); font-family:'IBM Plex Mono', monospace; font-size:11.5px;
+    letter-spacing:0.06em; cursor:pointer; border-right:1px solid var(--line-strong);
+    transition: background .15s ease, color .15s ease;
+  }
+  .seg button:hover{color:var(--chalk);}
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background: var(--accent-grad); color:#fff; font-weight:600;}
+  .seg.result button.active{background: var(--chalk); color: var(--ink);}
+  .seg.result button.active.won{background:var(--win); color:#fff;}
+  .seg.result button.active.lost{background:var(--loss); color:#fff;}
+  .seg.result button.active.push{background:var(--gold); color:#fff;}
+  .seg.result button.active.pending{background:var(--chalk-dim); color:var(--ink);}
+  .seg.result button.active.void{background:var(--chalk-faint); color:var(--ink);}
+
+  .preview{
+    position:relative;
+    background:
+      radial-gradient(300px 120px at 100% 0%, rgba(168,85,247,0.18), transparent),
+      var(--panel-2);
+    border:1px solid rgba(168,85,247,0.35);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--chalk-dim);
+    display:flex; justify-content:space-between; align-items:center;
+    box-shadow: 0 4px 22px rgba(124,58,237,0.18);
+    overflow:hidden;
+  }
+  .preview b{
+    font-size:22px;
+    letter-spacing:0;
+    text-transform:none;
+    background: var(--accent-grad);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  .drawer-foot{
+    padding: 18px 24px;
+    border-top: 1px solid var(--line);
+    display:flex; gap:10px;
+  }
+  .btn-primary, .btn-secondary{
+    flex:1;
+    padding: 13px;
+    border-radius: var(--radius);
+    border:none;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition: filter .15s ease, transform .1s ease;
+  }
+  .btn-primary{background:var(--accent-grad); color:#fff; box-shadow: 0 4px 18px rgba(124,58,237,0.35);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:active{transform: scale(0.98);}
+  .btn-secondary{background:transparent; border:1px solid var(--line-strong); color:var(--chalk-dim);}
+  .btn-secondary:hover{color:var(--chalk); border-color:var(--chalk-faint);}
+
+  .close-x{
+    background:none; border:none; color:var(--chalk-faint); cursor:pointer; font-size:20px; line-height:1;
+    padding:4px;
+  }
+  .close-x:hover{color:var(--chalk);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line-strong); border-radius:4px;}
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @keyframes fadeDown{
+    from{opacity:0; transform:translateY(-12px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @keyframes slipIn{
+    from{opacity:0; transform:translateY(18px) scale(0.985);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  @keyframes stampSlam{
+    0%{opacity:0; transform:rotate(-3deg) scale(2.4);}
+    60%{opacity:1; transform:rotate(-3deg) scale(0.92);}
+    80%{transform:rotate(-3deg) scale(1.04);}
+    100%{opacity:1; transform:rotate(-3deg) scale(1);}
+  }
+  @keyframes stampSlamFlat{
+    0%{opacity:0; transform:rotate(0deg) scale(2.4);}
+    60%{opacity:1; transform:rotate(0deg) scale(0.92);}
+    80%{transform:rotate(0deg) scale(1.04);}
+    100%{opacity:1; transform:rotate(0deg) scale(1);}
+  }
+  @keyframes pendingPulse{
+    0%,100%{opacity:0.55;}
+    50%{opacity:1;}
+  }
+  @keyframes glowSweep{
+    from{background-position: -160% 0;}
+    to{background-position: 260% 0;}
+  }
+
+  /* header entrance */
+  .brand h1{animation: fadeDown .55s cubic-bezier(.2,.7,.3,1) both;}
+  .brand .tag{animation: fadeDown .55s cubic-bezier(.2,.7,.3,1) .08s both;}
+  .top-actions{animation: fadeDown .55s cubic-bezier(.2,.7,.3,1) .12s both;}
+
+  /* scoreboard entrance — staggered per stat */
+  .stat{animation: fadeUp .5s cubic-bezier(.2,.7,.3,1) both;}
+  .stat:nth-child(1){animation-delay:.10s;}
+  .stat:nth-child(2){animation-delay:.16s;}
+  .stat:nth-child(3){animation-delay:.22s;}
+  .stat:nth-child(4){animation-delay:.28s;}
+  .stat:nth-child(5){animation-delay:.34s;}
+  .stat:nth-child(6){animation-delay:.40s;}
+  .stat .value{transition: color .3s ease;}
+
+  /* gradient sweep across the bankroll value */
+  .stat:first-child .value{
+    background: linear-gradient(90deg, var(--chalk) 0%, #E9A8FF 45%, var(--chalk) 70%);
+    background-size: 200% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation: glowSweep 6s linear infinite;
+  }
+
+  /* slips reveal + interactive lift */
+  .slip{
+    animation: slipIn .45s cubic-bezier(.2,.7,.3,1) both;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .slip:hover{
+    transform: translateY(-2px);
+    border-color: rgba(168,85,247,0.45);
+    box-shadow: 0 8px 26px rgba(124,58,237,0.16);
+  }
+  .slip:hover::before{
+    background: repeating-linear-gradient(to bottom, var(--gold) 0 6px, transparent 6px 12px);
+  }
+  .slip::before{transition: background .2s ease;}
+
+  /* stamp slam on appearance */
+  .stamp{animation: stampSlam .4s cubic-bezier(.2,.8,.2,1) both;}
+  .stamp.pending{animation: stampSlamFlat .4s cubic-bezier(.2,.8,.2,1) both, pendingPulse 2.4s ease-in-out 0.4s infinite;}
+
+  /* button shine */
+  .btn-new, .btn-primary{position:relative; overflow:hidden;}
+  .btn-new::after, .btn-primary::after{
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+    background-size:200% 100%; background-position:-160% 0;
+    opacity:0; pointer-events:none;
+  }
+  .btn-new:hover::after, .btn-primary:hover::after{
+    opacity:1; animation: glowSweep .9s ease;
+  }
+  .btn-new:active{transform: scale(0.97);}
+
+  .empty{animation: fadeUp .5s ease both;}
+  .leg-row{animation: fadeUp .3s ease both;}
+
+  @media (max-width: 880px){
+    .scoreboard{grid-template-columns: repeat(3, 1fr);}
+    .stat:nth-child(3){border-right:none;}
+    .stat{border-bottom:1px solid var(--line);}
+  }
+  @media (max-width: 720px){
+    .slip{grid-template-columns: 1fr; gap:10px; align-items:flex-start;}
+    .col{flex-direction:row; justify-content:space-between; text-align:left; width:100%;}
+    .slip-actions{position:absolute; top:14px; right:14px;}
+  }
+  @media (max-width:520px){
+    .scoreboard{grid-template-columns: repeat(2,1fr);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+    .stat:first-child .value{-webkit-text-fill-color: var(--chalk); background:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Sads Track</h1>
+      <span class="tag">Punter's Ledger</span>
+    </div>
+    <div class="top-actions">
+      <div class="bankroll-pill" id="bankrollPill" title="Click to set starting bankroll">
+        Starting bankroll <b id="bankrollDisplay">$0</b>
+      </div>
+    </div>
+  </header>
+
+  <section class="scoreboard" id="scoreboard"></section>
+
+  <div class="controls">
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="pending">Pending</button>
+      <button class="chip" data-filter="won">Won</button>
+      <button class="chip" data-filter="lost">Lost</button>
+      <button class="chip" data-filter="push">Refund</button>
+    </div>
+    <button class="btn-new" id="newBetBtn">+ New Slip</button>
+  </div>
+
+  <div class="slips" id="slipsContainer"></div>
+
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2 id="drawerTitle">New Bet Slip</h2>
+    <button class="close-x" id="closeDrawer">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <div class="field">
+      <label>Sport / Competition</label>
+      <input type="text" id="f_league" placeholder="e.g. AFL, NRL, Super Rugby, A-League, Horse Racing">
+    </div>
+    <div class="field">
+      <label id="descLabel">Event</label>
+      <input type="text" id="f_desc" placeholder="e.g. Storm v Broncos, Race 6 Flemington">
+    </div>
+    <div class="field" id="selectionField">
+      <label>Selection</label>
+      <input type="text" id="f_selection" placeholder="e.g. Storm -8.5, or Vic Stand No.4">
+    </div>
+    <div class="field">
+      <label>Bet Type</label>
+      <div class="seg" id="typeSeg">
+        <button data-val="win" class="active">Win</button>
+        <button data-val="place">Place</button>
+        <button data-val="each-way">Each Way</button>
+        <button data-val="multi">Multi</button>
+        <button data-val="line">Line</button>
+      </div>
+    </div>
+    <div class="field" id="legsField" style="display:none;">
+      <label>Legs</label>
+      <div class="legs-list" id="legsList"></div>
+      <button type="button" class="btn-add-leg" id="addLegBtn">+ Add Leg</button>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Stake ($)</label>
+        <input type="number" id="f_stake" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label id="oddsLabel">Odds (Decimal)</label>
+        <input type="number" id="f_odds" step="0.01" min="1.01" placeholder="e.g. 2.50">
+      </div>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="f_date">
+    </div>
+    <div class="field">
+      <label>Result</label>
+      <div class="seg result" id="resultSeg">
+        <button data-val="pending" class="active pending">Pending</button>
+        <button data-val="won" class="won">Won</button>
+        <button data-val="lost" class="lost">Lost</button>
+        <button data-val="push" class="push">Refund</button>
+        <button data-val="void" class="void">Void</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="f_notes" placeholder="Reasoning, context, anything worth remembering"></textarea>
+    </div>
+    <div class="preview" id="preview">
+      <span>Potential payout</span>
+      <b id="previewWin">$0.00</b>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn-secondary" id="cancelBtn">Cancel</button>
+    <button class="btn-primary" id="saveBtn">Save Slip</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  let bets = [];
+  let bankrollStart = 0;
+  let editingId = null;
+  let currentResult = 'pending';
+  let currentFilter = 'all';
+  let loaded = false;
+
+  const $ = id => document.getElementById(id);
+
+  function fmtMoney(n){
+    const sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmtOdds(o){
+    o = Number(o);
+    return o.toFixed(2);
+  }
+  function calcProfit(stake, odds, result){
+    stake = Number(stake); odds = Number(odds);
+    if(result === 'lost') return -stake;
+    if(result === 'push' || result === 'void' || result === 'pending') return 0;
+    // won — decimal odds already include the stake, so profit is stake * (odds - 1)
+    return stake * (odds - 1);
+  }
+  function calcPayout(stake, odds){
+    // total return if the bet wins, stake included (how AU/NZ bookies quote it)
+    return Number(stake) * Number(odds);
+  }
+  function fmtByKind(n, kind){
+    if(kind === 'money') return fmtMoney(n);
+    if(kind === 'moneySigned') return (n > 0 ? '+' : '') + fmtMoney(n);
+    if(kind === 'percent') return n.toFixed(0) + '%';
+    if(kind === 'percentSigned') return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
+    return String(n);
+  }
+  let firstPaint = true;
+  function animateCounters(){
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const els = $('scoreboard').querySelectorAll('.value[data-target]');
+    els.forEach(el=>{
+      const target = Number(el.dataset.target);
+      const kind = el.dataset.kind;
+      if(reduced || !isFinite(target)){ el.textContent = fmtByKind(target, kind); return; }
+      const dur = 850, start = performance.now();
+      function step(now){
+        const t = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = fmtByKind(target * eased, kind);
+        if(t < 1) requestAnimationFrame(step);
+        else el.textContent = fmtByKind(target, kind);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function loadData(){
+    try{
+      const res = await window.storage.get('bets-v1', false);
+      bets = res ? JSON.parse(res.value) : [];
+    }catch(e){ bets = []; }
+    try{
+      const res2 = await window.storage.get('bankroll-start', false);
+      bankrollStart = res2 ? Number(res2.value) : 0;
+    }catch(e){ bankrollStart = 0; }
+    loaded = true;
+    render();
+  }
+  async function saveBets(){
+    try{ await window.storage.set('bets-v1', JSON.stringify(bets), false); }
+    catch(e){ console.error('save failed', e); }
+  }
+  async function saveBankroll(){
+    try{ await window.storage.set('bankroll-start', String(bankrollStart), false); }
+    catch(e){ console.error('save failed', e); }
+  }
+
+  function computeStats(){
+    const settled = bets.filter(b => ['won','lost','push'].includes(b.result));
+    const totalStaked = settled.reduce((s,b)=> s + (b.result==='push'?0:Number(b.stake)), 0);
+    const netPL = bets.reduce((s,b)=> s + calcProfit(b.stake, b.odds, b.result), 0);
+    const wins = settled.filter(b=>b.result==='won').length;
+    const losses = settled.filter(b=>b.result==='lost').length;
+    const decided = wins + losses;
+    const winRate = decided ? (wins/decided*100) : 0;
+    const roi = totalStaked ? (netPL/totalStaked*100) : 0;
+    const pending = bets.filter(b=>b.result==='pending').length;
+
+    // streak: walk settled bets (won/lost only) most recent first
+    const chronological = settled.filter(b=>b.result!=='push').slice().sort((a,b)=> new Date(b.date) - new Date(a.date));
+    let streak = 0, streakType = null;
+    for(const b of chronological){
+      if(streakType === null){ streakType = b.result; streak = 1; }
+      else if(b.result === streakType){ streak++; }
+      else break;
+    }
+
+    return {
+      bankroll: bankrollStart + netPL,
+      netPL, totalStaked, winRate, roi, wins, losses, pending, streak, streakType
+    };
+  }
+
+  function render(){
+    if(!loaded) return;
+    $('bankrollDisplay').textContent = fmtMoney(bankrollStart);
+    const s = computeStats();
+
+    const plClass = s.netPL > 0 ? 'pos' : (s.netPL < 0 ? 'neg' : '');
+    const roiClass = s.roi > 0 ? 'pos' : (s.roi < 0 ? 'neg' : '');
+    const streakLabel = s.streak ? (s.streakType==='won' ? `${s.streak}W streak` : `${s.streak}L streak`) : '—';
+
+    $('scoreboard').innerHTML = `
+      <div class="stat">
+        <div class="label">Bankroll</div>
+        <div class="value" data-target="${s.bankroll}" data-kind="money">${fmtMoney(s.bankroll)}</div>
+        <div class="sub">started ${fmtMoney(bankrollStart)}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Net P/L</div>
+        <div class="value ${plClass}" data-target="${s.netPL}" data-kind="moneySigned">${s.netPL>0?'+':''}${fmtMoney(s.netPL)}</div>
+        <div class="sub">${bets.length} slip${bets.length===1?'':'s'} total</div>
+      </div>
+      <div class="stat">
+        <div class="label">Staked</div>
+        <div class="value" data-target="${s.totalStaked}" data-kind="money">${fmtMoney(s.totalStaked)}</div>
+        <div class="sub">settled bets only</div>
+      </div>
+      <div class="stat">
+        <div class="label">ROI</div>
+        <div class="value ${roiClass}" data-target="${s.roi}" data-kind="percentSigned">${s.roi>0?'+':''}${s.roi.toFixed(1)}%</div>
+        <div class="sub">return on stake</div>
+      </div>
+      <div class="stat">
+        <div class="label">Win Rate</div>
+        <div class="value" data-target="${s.winRate}" data-kind="percent">${s.winRate.toFixed(0)}%</div>
+        <div class="sub">${s.wins}W – ${s.losses}L</div>
+      </div>
+      <div class="stat">
+        <div class="label">Streak</div>
+        <div class="value ${s.streakType==='won'?'pos':(s.streakType==='lost'?'neg':'')}">${streakLabel}</div>
+        <div class="sub">${s.pending} pending</div>
+      </div>
+    `;
+
+    if(firstPaint){ animateCounters(); firstPaint = false; }
+
+    let list = bets.slice().sort((a,b)=> new Date(b.date) - new Date(a.date));
+    if(currentFilter !== 'all'){
+      list = list.filter(b => b.result === currentFilter);
+    }
+
+    if(list.length === 0){
+      $('slipsContainer').innerHTML = `
+        <div class="empty">
+          <div class="big">No slips here yet</div>
+          <div>Track your first bet to start the ledger.</div>
+          <button class="btn-new" onclick="document.getElementById('newBetBtn').click()">+ New Slip</button>
+        </div>`;
+      return;
+    }
+
+    const resultLabels = { pending:'Pending', won:'Won', lost:'Lost', push:'Refund', void:'Void' };
+    const typeLabels = { win:'Win', place:'Place', 'each-way':'Each Way', multi:'Multi', line:'Line' };
+
+    $('slipsContainer').innerHTML = list.map((b, i) => {
+      const profit = calcProfit(b.stake, b.odds, b.result);
+      const payout = calcPayout(b.stake, b.odds);
+      const profitClass = profit > 0 ? 'pos' : (profit < 0 ? 'neg' : '');
+      const profitDisplay = b.result === 'pending'
+        ? `pays ${fmtMoney(payout)}`
+        : (profit === 0 ? fmtMoney(0) : (profit>0?'+':'') + fmtMoney(profit));
+      const dateStr = b.date ? new Date(b.date + 'T00:00:00').toLocaleDateString(undefined,{month:'short', day:'numeric'}) : '—';
+      const typeLabel = (b.type === 'multi' && Array.isArray(b.legs))
+        ? `${b.legs.length}-Leg Multi`
+        : (typeLabels[b.type] || 'Win');
+      const delay = Math.min(i * 0.05, 0.6);
+      return `
+      <div class="slip" data-id="${b.id}" style="animation-delay:${delay}s">
+        <div class="event">
+          <div class="league">${escapeHtml(b.league || 'General')} · ${typeLabel} · ${dateStr}</div>
+          <div class="desc">${escapeHtml(b.desc || 'Untitled event')}</div>
+          <div class="selection">${escapeHtml(b.selection || '')}</div>
+        </div>
+        <div class="col"><div class="k">Stake</div><div class="v">${fmtMoney(Number(b.stake))}</div></div>
+        <div class="col"><div class="k">Odds</div><div class="v">${fmtOdds(b.odds)}</div></div>
+        <div class="col"><div class="k">${b.result==='pending'?'Potential':'P/L'}</div><div class="v ${b.result==='pending'?'':profitClass}">${profitDisplay}</div></div>
+        <div class="stamp ${b.result}" style="animation-delay:${delay + 0.15}s">${resultLabels[b.result].toUpperCase()}</div>
+        <div class="slip-actions">
+          <button class="icon-btn" title="Edit" onclick="window.__editBet('${b.id}')">✎</button>
+          <button class="icon-btn danger" title="Delete" onclick="window.__deleteBet('${b.id}')">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function genId(){ return 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+
+  // ---------- Drawer logic ----------
+  let currentType = 'win';
+  let currentLegs = [];
+
+  function blankLegs(){ return [{desc:'', odds:''}, {desc:'', odds:''}]; }
+
+  function renderLegs(){
+    $('legsList').innerHTML = currentLegs.map((leg, i) => `
+      <div class="leg-row">
+        <span class="leg-num">${i+1}</span>
+        <input type="text" class="leg-desc" data-i="${i}" placeholder="e.g. Storm to win" value="${escapeHtml(leg.desc)}">
+        <input type="number" class="leg-odds" data-i="${i}" step="0.01" min="1.01" placeholder="1.50" value="${leg.odds}">
+        <button type="button" class="leg-remove" data-i="${i}" title="Remove leg">✕</button>
+      </div>
+    `).join('') + `<div class="legs-combined">Combined odds <b id="combinedOddsLabel">${fmtOdds(multiCombinedOdds())}</b></div>`;
+
+    $('legsList').querySelectorAll('.leg-desc').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        currentLegs[Number(e.target.dataset.i)].desc = e.target.value;
+      });
+    });
+    $('legsList').querySelectorAll('.leg-odds').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        currentLegs[Number(e.target.dataset.i)].odds = e.target.value;
+        syncMultiOdds();
+      });
+    });
+    $('legsList').querySelectorAll('.leg-remove').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const i = Number(e.target.dataset.i);
+        if(currentLegs.length <= 2) return; // a multi needs at least 2 legs
+        currentLegs.splice(i,1);
+        renderLegs();
+        syncMultiOdds();
+      });
+    });
+  }
+  function multiCombinedOdds(){
+    return currentLegs.reduce((acc, leg) => {
+      const o = Number(leg.odds);
+      return acc * (o > 0 ? o : 1);
+    }, 1);
+  }
+  function syncMultiOdds(){
+    const combined = multiCombinedOdds();
+    $('f_odds').value = combined > 0 ? combined.toFixed(2) : '';
+    const lbl = $('combinedOddsLabel');
+    if(lbl) lbl.textContent = fmtOdds(combined);
+    updatePreview();
+  }
+
+  $('addLegBtn').addEventListener('click', ()=>{
+    currentLegs.push({desc:'', odds:''});
+    renderLegs();
+    syncMultiOdds();
+  });
+
+  function openDrawer(bet){
+    editingId = bet ? bet.id : null;
+    $('drawerTitle').textContent = bet ? 'Edit Slip' : 'New Bet Slip';
+    $('f_league').value = bet ? bet.league : '';
+    $('f_desc').value = bet ? bet.desc : '';
+    $('f_selection').value = bet ? bet.selection : '';
+    $('f_stake').value = bet ? bet.stake : '';
+    $('f_odds').value = bet ? bet.odds : '';
+    $('f_date').value = bet ? bet.date : new Date().toISOString().slice(0,10);
+    $('f_notes').value = bet ? (bet.notes || '') : '';
+    currentLegs = (bet && bet.type === 'multi' && Array.isArray(bet.legs) && bet.legs.length)
+      ? bet.legs.map(l=>({desc:l.desc, odds:l.odds}))
+      : blankLegs();
+    setResult(bet ? bet.result : 'pending');
+    setType(bet ? (bet.type || 'win') : 'win');
+    updatePreview();
+    $('scrim').classList.add('show');
+    $('drawer').classList.add('show');
+    setTimeout(()=> $('f_desc').focus(), 200);
+  }
+  function closeDrawer(){
+    $('scrim').classList.remove('show');
+    $('drawer').classList.remove('show');
+    editingId = null;
+  }
+  function setResult(val){
+    currentResult = val;
+    document.querySelectorAll('#resultSeg button').forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.val === val);
+    });
+  }
+  function setType(val){
+    currentType = val;
+    document.querySelectorAll('#typeSeg button').forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.val === val);
+    });
+    const isMulti = val === 'multi';
+    $('legsField').style.display = isMulti ? 'block' : 'none';
+    $('selectionField').style.display = isMulti ? 'none' : 'block';
+    $('descLabel').textContent = isMulti ? 'Multi Name' : 'Event';
+    $('f_desc').placeholder = isMulti ? 'e.g. Saturday NRL Multi' : 'e.g. Storm v Broncos, Race 6 Flemington';
+    $('oddsLabel').textContent = isMulti ? 'Odds (Combined)' : 'Odds (Decimal)';
+    $('f_odds').readOnly = isMulti;
+    $('f_odds').style.opacity = isMulti ? '0.6' : '1';
+    if(isMulti){
+      if(!currentLegs || currentLegs.length < 2) currentLegs = blankLegs();
+      renderLegs();
+      syncMultiOdds();
+    }
+  }
+  function updatePreview(){
+    const stake = Number($('f_stake').value) || 0;
+    const odds = Number($('f_odds').value) || 0;
+    $('previewWin').textContent = fmtMoney(calcPayout(stake, odds));
+  }
+
+  $('newBetBtn').addEventListener('click', ()=> openDrawer(null));
+  $('closeDrawer').addEventListener('click', closeDrawer);
+  $('cancelBtn').addEventListener('click', closeDrawer);
+  $('scrim').addEventListener('click', closeDrawer);
+  $('f_stake').addEventListener('input', updatePreview);
+  $('f_odds').addEventListener('input', updatePreview);
+  document.querySelectorAll('#resultSeg button').forEach(btn=>{
+    btn.addEventListener('click', ()=> setResult(btn.dataset.val));
+  });
+  document.querySelectorAll('#typeSeg button').forEach(btn=>{
+    btn.addEventListener('click', ()=> setType(btn.dataset.val));
+  });
+
+  $('saveBtn').addEventListener('click', async ()=>{
+    const stake = $('f_stake').value;
+    const odds = $('f_odds').value;
+    if(!$('f_desc').value.trim()){ $('f_desc').focus(); return; }
+    if(stake === '' || isNaN(Number(stake))){ $('f_stake').focus(); return; }
+
+    let legsToSave = undefined;
+    if(currentType === 'multi'){
+      const validLegs = currentLegs.filter(l => l.desc.trim() && Number(l.odds) > 1);
+      if(validLegs.length < 2){
+        alert('A multi needs at least 2 legs, each with a pick and odds greater than 1.00.');
+        return;
+      }
+      legsToSave = validLegs.map(l => ({ desc: l.desc.trim(), odds: Number(l.odds) }));
+      syncMultiOdds();
+    } else {
+      if(odds === '' || isNaN(Number(odds))){ $('f_odds').focus(); return; }
+    }
+
+    const finalOdds = currentType === 'multi'
+      ? legsToSave.reduce((acc,l)=> acc * l.odds, 1)
+      : Number(odds);
+
+    const data = {
+      id: editingId || genId(),
+      league: $('f_league').value.trim(),
+      desc: $('f_desc').value.trim(),
+      selection: currentType === 'multi'
+        ? legsToSave.map(l=>l.desc).join(' + ')
+        : $('f_selection').value.trim(),
+      type: currentType,
+      legs: legsToSave,
+      stake: Number(stake),
+      odds: finalOdds,
+      date: $('f_date').value || new Date().toISOString().slice(0,10),
+      result: currentResult,
+      notes: $('f_notes').value.trim()
+    };
+
+    if(editingId){
+      const idx = bets.findIndex(b=>b.id===editingId);
+      if(idx>-1) bets[idx] = data;
+    } else {
+      bets.push(data);
+    }
+    await saveBets();
+    closeDrawer();
+    render();
+  });
+
+  window.__editBet = function(id){
+    const bet = bets.find(b=>b.id===id);
+    if(bet) openDrawer(bet);
+  };
+  window.__deleteBet = async function(id){
+    if(!confirm('Delete this slip? This can\'t be undone.')) return;
+    bets = bets.filter(b=>b.id!==id);
+    await saveBets();
+    render();
+  };
+
+  // ---------- Filters ----------
+  $('filters').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.chip');
+    if(!btn) return;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+
+  // ---------- Bankroll pill ----------
+  $('bankrollPill').addEventListener('click', async ()=>{
+    const val = prompt('Set your starting bankroll ($):', bankrollStart || 0);
+    if(val === null) return;
+    const n = Number(val);
+    if(isNaN(n)) return;
+    bankrollStart = n;
+    await saveBankroll();
+    render();
+  });
+
+  loadData();
+})();
+</script>
+</body>
+</html>
